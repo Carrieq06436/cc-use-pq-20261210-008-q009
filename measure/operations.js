@@ -13,7 +13,6 @@ export async function visit(page, label) {
   await navigation(page, label).click();
   await present(page, label);
 }
-
 export async function inspection(page, id, at, temperature, evidence, outcome) {
   await page.getByLabel('原料批次', { exact: true }).selectOption(id);
   await page.getByLabel('现场分钟', { exact: true }).fill(String(at));
@@ -82,4 +81,26 @@ export async function audit(page) {
   assert.match(csv, /北坡补检/);
   assert.match(csv, /"是"/);
   return csv;
+}
+
+export async function openReceipt(page, receipt) {
+  await page.goto(new URL('/receipt/' + receipt, page.url()).href);
+  await present(page, receipt);
+  return (await (await fetch(new URL('/v1/receipt/' + receipt, page.url()).href)).json());
+}
+
+export async function submitDispute(page, receipt, at, note) {
+  await page.getByLabel('现场分钟').fill(String(at));
+  await page.getByLabel(/异议说明/).fill(note);
+  await page.getByRole('button', { name: '提交凭证异议' }).click();
+  await page.getByRole('button', { name: '办妥复查' }).waitFor();
+  await page.locator('[data-state=suspended]', { hasText: '复查中' }).first().waitFor();
+}
+
+export async function settleRecheck(page, at, note, replacement) {
+  await page.getByLabel('现场分钟').fill(String(at));
+  await page.getByLabel('复查结论').fill(note);
+  if (replacement) await page.getByLabel(/替代凭证编号/).fill(replacement);
+  await page.getByRole('button', { name: '办妥复查' }).click();
+  await page.getByRole('button', { name: '提交凭证异议' }).waitFor();
 }

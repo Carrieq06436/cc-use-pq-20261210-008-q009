@@ -4,12 +4,27 @@ function mark(item, revision) {
   item.revision = revision;
 }
 
+function ensureLedger(lot) {
+  if (!lot.ledger) lot.ledger = [];
+  return lot.ledger;
+}
+
+function attachReceipt(lot, body) {
+  const ledger = ensureLedger(lot);
+  if (!body.receipt) body.receipt = lot.id + '-R-' + String(ledger.length + 1).padStart(3, '0');
+}
+
 const handlers = {
   intake(state, body, seq) {
-    state.lots.set(body.id, { ...body, remaining: body.grams, state: 'pending', revision: seq });
+    state.lots.set(body.id, { ...body, remaining: body.grams, state: 'pending', revision: seq, ledger: [] });
   },
   reviewed(state, body, seq) {
     const lot = state.lots.get(body.id);
+    attachReceipt(lot, body, seq);
+    lot.ledger.push({
+      receipt: body.receipt, seq, at: body.at, measured: body.measured,
+      sealed: body.sealed, note: body.note, issues: body.issues,
+    });
     lot.review = body;
     lot.state = body.issues.length ? 'held' : 'accepted';
     mark(lot, seq);
@@ -41,6 +56,12 @@ const handlers = {
     run.tag = body.code;
     run.state = 'live';
     run.lastAt = body.at;
+    run.evidence = [...(run.evidence ?? []), {
+      kind: 'issued', at: body.at, note: body.note, checks: body.checks.map(check => ({
+        id: check.id, grams: run.inputs.find(input => input.id === check.id)?.grams ?? 0,
+        receipt: check.review.receipt, at: check.review.at,
+      })),
+    }];
     state.tags.set(body.code, { run: run.id, facts: body.facts, digest: body.digest });
     mark(run, seq);
   },
@@ -49,6 +70,13 @@ const handlers = {
     run.state = 'live';
     run.lastAt = body.at;
     run.recoveredAt = body.at;
+    delete run.stop;
+    run.evidence = [...(run.evidence ?? []), {
+      kind: 'resumed', at: body.at, note: body.note, checks: body.checks.map(check => ({
+        id: check.id, grams: run.inputs.find(input => input.id === check.id)?.grams ?? 0,
+        receipt: check.review.receipt, at: check.review.at,
+      })),
+    }];
     mark(run, seq);
   },
   withdrawn(state, body, seq) {
@@ -57,10 +85,42 @@ const handlers = {
     run.lastAt = body.at;
     mark(run, seq);
   },
+  disputed(state, body, seq) {
+    const lot = state.lots.get(body.id);
+    if (!state.disputes.has(body.receipt)) state.disputes.set(body.receipt, []);
+    state.disputes.get(body.receipt).push({
+      seq, receipt: body.receipt, at: body.at, note: body.note, status: 'open', replacement: null,
+    });
+    mark(lot, seq);
+    for (const id of body.impacted) {
+      const run = state.runs.get(id);
+      if (run.state !== 'live') continue;
+      run.state = 'suspended';
+      run.lastAt = body.at;
+      run.stop = { receipt: body.receipt, at: body.at, issues: [] };
+      mark(run, seq);
+    }
+  },
+  rechecked(state, body, seq) {
+    const lot = state.lots.get(body.id);
+    const records = state.disputes.get(body.receipt);
+    const target = [...records].reverse().find(item => item.status === 'open');
+    target.status = 'cleared';
+    target.clearedAt = body.at;
+    target.replacement = body.replacement;
+    target.resolveSeq = seq;
+    target.resolveNote = body.note;
+    mark(lot, seq);
+    for (const run of state.runs.values()) {
+      if (run.state !== 'suspended' || run.stop?.receipt !== body.receipt) continue;
+      const stillHeld = run.evidence?.some(decision => decision.checks.some(check =>
+        state.disputes.get(check.receipt)?.some(item => item.status === 'open')));
+      if (!stillHeld) run.stop = { receipt: body.receipt, at: run.stop.at, awaitingRestart: true };
+    }
+  },
 };
-
 export function replay(events) {
-  const state = { lots: new Map(), runs: new Map(), tags: new Map() };
+  const state = { lots: new Map(), runs: new Map(), tags: new Map(), disputes: new Map() };
   for (const { type, body, seq } of events) handlers[type](state, body, seq);
   return state;
 }
@@ -105,7 +165,7 @@ export function verifyReleaseLinks(state) {
     }
     if (record.facts.production !== run.id || record.facts.units !== run.units
         || record.facts.product !== run.product || record.facts.weight !== run.net) {
-      throw new Error('印码事实与生产记录冲突 ' + code);
+      throw new Error('印码事实与实物批次关系冲突 ' + code);
     }
     tagged.add(run.id);
   }
@@ -115,6 +175,12 @@ export function verifyReleaseLinks(state) {
     }
     if (run.state === 'live' && run.inputs.some(input => state.lots.get(input.id)?.state !== 'accepted')) {
       throw new Error('当前放行批次含未通过收检的原料 ' + run.id);
+    }
+    if (run.state === 'live') {
+      const basis = run.evidence?.[run.evidence.length - 1];
+      const open = basis?.checks.some(check =>
+        state.disputes.get(check.receipt)?.some(item => item.status === 'open'));
+      if (open) throw new Error('当前放行批次引用了仍在复查的凭证 ' + run.id);
     }
   }
 }

@@ -5,6 +5,7 @@ const routes = {
   floor: () => import('./floor.js'),
   pack: () => import('./bench.js'),
   run: () => import('./review-desk.js'),
+  receipt: () => import('./receipt.js'),
   scan: () => import('./scan.js'),
 };
 
@@ -15,8 +16,11 @@ let active;
 function selected() {
   const scan = /^\/trace\/(XT-[0-9A-F]{12})$/.exec(location.pathname);
   if (scan) return ['scan', scan[1]];
+  const receipt = /^\/receipt\/(L-\d{3}-R-\d{3})$/.exec(location.pathname);
+  if (receipt) return ['receipt', receipt[1]];
   const [route, batch] = location.hash.slice(1).split('/');
   if (route === 'run' && /^P-[0-9a-f-]{36}$/.test(batch)) return [route, batch];
+  if (route === 'receipt' && /^L-\d{3}-R-\d{3}$/.test(batch)) return [route, batch];
   if (['floor', 'pack', 'inventory'].includes(route)) return [route];
   return ['floor'];
 }

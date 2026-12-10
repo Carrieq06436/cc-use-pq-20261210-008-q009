@@ -38,8 +38,9 @@ async function object(request) {
   return data;
 }
 
-const actionRoute = /^\/v1\/work\/(review|pack|test|issue|restart|withdraw)$/;
+const actionRoute = /^\/v1\/work\/(review|pack|test|issue|restart|withdraw|dispute|recheck)$/;
 const batchRoute = /^\/v1\/run\/(P-[0-9a-f-]{36})(?:\/(graph|audit\.csv))?$/;
+const receiptRoute = /^\/v1\/receipt\/(L-\d{3}-R-\d{3})$/;
 const publicRoute = /^\/v1\/trace\/(XT-[0-9A-F]{12})$/;
 const assetRoute = /^\/assets\/[a-zA-Z0-9_-]+\.js$/;
 
@@ -69,7 +70,9 @@ async function handle(log, request, response, url, root) {
 
   const scan = publicRoute.exec(path);
   if (scan) return reply(response, log.trace(scan[1]));
-  if (path === '/' || /^\/trace\/XT-[0-9A-F]{12}$/.test(path)) {
+  const receipt = receiptRoute.exec(path);
+  if (receipt) return reply(response, log.receipt(receipt[1]));
+  if (path === '/' || /^\/trace\/XT-[0-9A-F]{12}$/.test(path) || /^\/receipt\/L-\d{3}-R-\d{3}$/.test(path)) {
     return reply(response, await readFile(join(root, 'index.html')), {
       type: 'text/html; charset=utf-8', cache: 'no-cache',
     });

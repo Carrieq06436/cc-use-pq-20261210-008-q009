@@ -1,5 +1,6 @@
 import { current, demand, find, integer, text, time } from './errors.js';
 import { products } from './rules.js';
+import { receiptDisputeState } from './dispute.js';
 
 const loads = [
   ['L-101', 'pear', '北坡一组', '青桥', 13200, 420],
@@ -35,9 +36,10 @@ export function reviewLot(state, input) {
     .map(run => run.id) : [];
   demand(impacted.every(id => at >= state.runs.get(id).lastAt), 'chronology',
     '补检登记时间不能早于既有成品放行记录');
+  const receipt = lot.id + '-R-' + String((lot.ledger?.length ?? 0) + 1).padStart(3, '0');
   return {
     type: 'reviewed',
-    body: { id: lot.id, at, measured, sealed: input.sealed, note, issues, impacted },
+    body: { id: lot.id, receipt, at, measured, sealed: input.sealed, note, issues, impacted },
   };
 }
 
@@ -45,6 +47,8 @@ export function acceptedInputs(state, inputs, at) {
   return inputs.map(({ id }) => {
     const lot = find(state.lots, id);
     demand(lot.state === 'accepted', 'source_hold', '上游原料仍需收检或已暂停使用', 409, { lot: lot.id });
+    demand(!receiptDisputeState(state, lot.review.receipt).open, 'evidence_dispute',
+      '该原料当前收检凭证正在复查，暂不能作为办理依据', 409, { lot: lot.id, receipt: lot.review.receipt });
     demand(at >= lot.review.at, 'chronology', '加工或放行不得早于该批次最新收检');
     return { id, review: lot.review };
   });

@@ -1,5 +1,5 @@
 import { clock, events, kilos, stageNames } from '../plant/rules.js';
-import { field, flag, menu, node, table } from './dom.js';
+import { field, flag, link, menu, node, table } from './dom.js';
 import { load } from './request.js';
 
 function workerLayout(graph, signal) {
@@ -24,9 +24,20 @@ function workerLayout(graph, signal) {
   });
 }
 
+function receiptMarker(item) {
+  if (!item.receipt) return null;
+  const badge = item.open
+    ? node('span', { class: 'badge', 'data-state': 'suspended' }, '复查中')
+    : item.disputed
+      ? node('span', { class: 'badge', 'data-state': 'failed' }, '曾受质疑')
+      : null;
+  return node('div', {}, link(item.receipt, '/receipt/' + item.receipt), badge);
+}
+
 function chronicle(caption, items) {
-  return table(caption, ['序号', '事件', '分钟', '凭证', '异常'], items.map(item => [
-    item.seq.toString(), events[item.type], clock(item.at), item.note, item.issues.join('，'),
+  return table(caption, ['序号', '事件', '分钟', '凭证', '凭证编号', '异常'], items.map(item => [
+    item.seq.toString(), events[item.type], clock(item.at), item.note, receiptMarker(item),
+    item.issues.join('，'),
   ]));
 }
 

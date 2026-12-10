@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { current, demand, find, text, time } from './errors.js';
 import { acceptedInputs } from './intake.js';
+import { assertEvidenceClear } from './dispute.js';
 
 function checkedRun(state, input, status) {
   const run = find(state.runs, input.id);
@@ -37,6 +38,7 @@ export function issue(state, input) {
 export function restart(state, input) {
   const { run, at, note } = checkedRun(state, input, 'suspended');
   const checks = acceptedInputs(state, run.inputs, at);
+  assertEvidenceClear(state, run);
   return { type: 'resumed', body: { id: run.id, at, note, checks } };
 }
 

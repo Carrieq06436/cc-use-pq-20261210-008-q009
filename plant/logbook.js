@@ -2,12 +2,16 @@ import { DatabaseSync } from 'node:sqlite';
 import { initialIntake, reviewLot } from './intake.js';
 import { makeRun, testRun } from './packing.js';
 import { issue, restart, withdraw } from './release.js';
+import { disputeReceipt, recheckReceipt, receiptView } from './dispute.js';
 import { demand, find, key } from './errors.js';
 import { assertBalance, publicTag, replay, verifyReleaseLinks } from './projection.js';
 import { traceGraph } from './audit.js';
 import { intakeSummary, workOrder } from './stock-view.js';
 
-const commands = { review: reviewLot, pack: makeRun, test: testRun, issue, restart, withdraw };
+const commands = {
+  review: reviewLot, pack: makeRun, test: testRun, issue, restart, withdraw,
+  dispute: disputeReceipt, recheck: recheckReceipt,
+};
 
 function signature(action, payload) {
   function ordered(value) {
@@ -100,6 +104,7 @@ export function createLog(path, seed = initialIntake()) {
       const log = history();
       return traceGraph(replay(log), log, id);
     },
+    receipt: id => receiptView(fresh(), id),
     close: () => db.close(),
   };
 }

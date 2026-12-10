@@ -116,6 +116,8 @@ test('明确拒绝不对应的路径、方法、请求媒体和过长正文', as
   assert.equal((await http.get('/v1/trace/XT-AAAAAAAAAAAA')).status, 404);
   assert.equal((await http.get('/v1/trace/%2e%2e')).status, 404);
   assert.equal((await http.get('/v1/run/P-not-an-id')).status, 404);
+  assert.equal((await http.get('/v1/receipt/L-101-R-999')).status, 404);
+  assert.equal((await http.get('/v1/receipt/../x')).status, 404);
   for (const [body, media, status, code] of [
     ['{}', 'text/plain', 415, 'content_type'],
     ['{bad', 'application/json', 400, 'json'],
@@ -130,6 +132,63 @@ test('明确拒绝不对应的路径、方法、请求媒体和过长正文', as
     assert.equal((await result.json()).code, code);
   }
   assert.equal((await lots(http)).length, 7);
+});
+
+test('凭证复查接口从确切证据暂停当前处置，单份凭据页可独立打开', async t => {
+  const http = await server(t);
+  await review(http, 'L-101', 505, 62, '最初北坡到货检查');
+  await review(http, 'L-102', 510, 63, '最初河岔到货检查');
+  const rows = await lots(http);
+  const packed = await http.submit('pack', {
+    label: '复查装箱', product: 'pear', at: 610, units: 24, kept: 1500, loss: 500,
+    inputs: [
+      { id: 'L-101', grams: 5000, revision: rows.find(row => row.id === 'L-101').revision },
+      { id: 'L-102', grams: 3000, revision: rows.find(row => row.id === 'L-102').revision },
+    ],
+  }, 'pack-review');
+  const { entity: id } = await packed.json();
+  const tested = await http.submit('test', {
+    id, revision: (await (await http.get('/v1/run/' + id)).json()).revision,
+    at: 615, inspected: 3, sample: 249, packGood: true, note: '抽样',
+  }, 'test-review');
+  const released = await http.submit('issue', {
+    id, revision: (await tested.json()).seq, at: 620, note: '放行',
+  }, 'issue-review');
+  const { code } = await released.json();
+  const receipt = (await (await http.get('/v1/run/' + id)).json()).evidence[0].checks[0].receipt;
+  assert.match(receipt, /^L-101-R-\d{3}$/);
+  const before = await http.get('/v1/receipt/' + receipt);
+  assert.equal(before.status, 200);
+  assert.equal(before.headers.get('cache-control'), 'no-store');
+  const view = await before.json();
+  assert.equal(view.receipt.note, '最初北坡到货检查');
+  assert.deepEqual(view.adoptions.map(item => item.decision), ['issued']);
+  const dispute = await http.submit('dispute', { receipt, at: 640, note: '封签号码有误' }, 'dispute-1');
+  assert.equal(dispute.status, 201);
+  assert.deepEqual((await dispute.json()).affected, [id]);
+  assert.equal((await (await http.get('/v1/trace/' + code)).json()).status, 'suspended');
+  const blocked = await http.submit('restart', {
+    id, revision: (await (await http.get('/v1/run/' + id)).json()).revision, at: 650, note: '试图恢复',
+  }, 'restart-blocked');
+  assert.equal(blocked.status, 409);
+  assert.equal((await blocked.json()).code, 'evidence_dispute');
+  await review(http, 'L-101', 660, 60, '独立补检合格');
+  const replacement = (await lots(http)).find(row => row.id === 'L-101').review.receipt;
+  const resolved = await http.submit('recheck', {
+    receipt, at: 665, note: '换用补检凭证', replacement,
+  }, 'recheck-1');
+  assert.equal(resolved.status, 201);
+  const after = await (await http.get('/v1/receipt/' + receipt)).json();
+  assert.equal(after.disputes[0].status, 'cleared');
+  assert.equal(after.adoptions[0].current, true);
+  assert.equal(after.adoptions[0].challenged, false);
+  // 凭证外壳路由直接返回应用外壳
+  await mkdir(join(http.root), { recursive: true });
+  await writeFile(join(http.root, 'index.html'), '<main>复查凭据外壳</main>');
+  const shell = await http.get('/receipt/' + receipt);
+  assert.equal(shell.status, 200);
+  assert.match(shell.headers.get('content-type'), /^text\/html/);
+  assert.match(await shell.text(), /复查凭据外壳/);
 });
 
 test('公开路由直接打开外壳，哈希资源可缓存但工位及流水数据不作为静态路径', async t => {

@@ -17,7 +17,7 @@ header { background: #244632; color: #fff; border-bottom: .27rem solid #f2be6d; 
 nav { display: flex; flex-wrap: wrap; gap: .25rem; }
 nav a { color: white; text-decoration: none; padding: .3rem .7rem; border-radius: .3rem; }
 nav a[aria-current] { background: #406853; }
-main { min-height: 65vh; padding-block: clamp(1rem, 5vw, 3rem); }
+main { min-height: 78vh; padding-block: clamp(1rem, 5vw, 3rem); }
 footer { color: var(--muted); padding-block: 1rem 2rem; }
 h1, h2, h3 { line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
 h1 { font-size: clamp(1.65rem, 4.6vw, 2.7rem); }
@@ -56,3 +56,5 @@ td { min-width: 5rem; overflow-wrap: anywhere; }
 .meter span:nth-child(3) { background: #926783; }
 summary { font-weight: 650; cursor: pointer; }
 code { overflow-wrap: anywhere; }
+td .badge, td a + .badge, .badge + .badge { margin-inline-start: .35rem; }
+td > div { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; }
