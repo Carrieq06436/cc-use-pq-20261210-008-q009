@@ -6,9 +6,11 @@
   "engines": { "node": "22.23.4" },
   "scripts": {
     "start": "node service.js",
+    "start:review": "rm -f var/review-workshop.sqlite3 var/review-workshop.sqlite3-wal var/review-workshop.sqlite3-shm && TRACE_DB=var/review-workshop.sqlite3 TRACE_SCENARIO=review node service.js",
     "test": "node --test test/*.test.js",
     "build": "node measure/build.js",
-    "acceptance": "node measure/browser.js"
+    "acceptance": "node measure/browser.js",
+    "acceptance:review": "npm run build && node measure/review-acceptance.js"
   },
   "dependencies": {
     "playwright-core": "1.56.0",

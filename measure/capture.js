@@ -88,5 +88,5 @@ export async function session(browser, narrow) {
       ['TaskDuration', 'ScriptDuration', 'LayoutDuration', 'JSHeapUsedSize'].includes(name));
     return { phases, coverage, runtime, errors };
   }
-  return { page, observePhase, report, stop: () => context.close() };
+  return { page, observePhase, report, phases, stop: () => context.close() };
 }

@@ -1,4 +1,4 @@
-import { demand, find } from './errors.js';
+import { credentialKey, demand, find } from './errors.js';
 
 function mark(item, revision) {
   item.revision = revision;
@@ -11,9 +11,10 @@ const handlers = {
   reviewed(state, body, seq) {
     const lot = state.lots.get(body.id);
     lot.review = body;
+    lot.reviewSeq = seq;
     lot.state = body.issues.length ? 'held' : 'accepted';
     mark(lot, seq);
-    for (const id of body.impacted) {
+    for (const id of body.impacted ?? []) {
       const run = state.runs.get(id);
       run.state = 'suspended';
       run.lastAt = body.at;
@@ -27,7 +28,7 @@ const handlers = {
       lot.remaining -= input.grams;
       mark(lot, seq);
     }
-    state.runs.set(body.id, { ...body, state: 'prepared', revision: seq, lastAt: body.at });
+    state.runs.set(body.id, { ...body, state: 'prepared', revision: seq, lastAt: body.at, signings: [] });
   },
   tested(state, body, seq) {
     const run = state.runs.get(body.id);
@@ -41,7 +42,8 @@ const handlers = {
     run.tag = body.code;
     run.state = 'live';
     run.lastAt = body.at;
-    state.tags.set(body.code, { run: run.id, facts: body.facts, digest: body.digest });
+    run.signings.push({ seq, kind: 'issued', at: body.at, code: body.code, note: body.note, checks: body.checks });
+    state.tags.set(body.code, { run: run.id, facts: body.facts, digest: body.digest, checks: body.checks });
     mark(run, seq);
   },
   resumed(state, body, seq) {
@@ -49,6 +51,7 @@ const handlers = {
     run.state = 'live';
     run.lastAt = body.at;
     run.recoveredAt = body.at;
+    run.signings.push({ seq, kind: 'resumed', at: body.at, note: body.note, checks: body.checks });
     mark(run, seq);
   },
   withdrawn(state, body, seq) {
@@ -57,10 +60,59 @@ const handlers = {
     run.lastAt = body.at;
     mark(run, seq);
   },
+  objection(state, body, seq) {
+    const ticket = { ...body, status: 'filed', revision: seq };
+    state.cases.set(body.id, ticket);
+    const key = credentialKey(body.credential.lotId, body.credential.seq);
+    const marks = state.challenged.get(key) ?? [];
+    marks.push({ caseId: body.id, status: 'filed', decision: null, at: body.at });
+    state.challenged.set(key, marks);
+  },
+  recheck_started(state, body, seq) {
+    const ticket = state.cases.get(body.id);
+    ticket.status = 'checking';
+    ticket.recheck = body;
+    mark(ticket, seq);
+    for (const item of body.items ?? []) {
+      if (!item.restrict) continue;
+      const run = state.runs.get(item.runId);
+      if (run && ['live', 'suspended'].includes(run.state)) {
+        run.state = 'suspended';
+        run.lastAt = body.at;
+        run.objectionHold = {
+          caseId: body.id, credentialLot: item.credentialLot, credentialSeq: item.credentialSeq,
+          at: body.at, reason: '凭证异议复查限制',
+        };
+        mark(run, seq);
+      }
+    }
+  },
+  review_closed(state, body, seq) {
+    const ticket = state.cases.get(body.id);
+    ticket.status = 'closed';
+    ticket.decision = body.decision;
+    ticket.closedBody = body;
+    ticket.closedAt = body.at;
+    mark(ticket, seq);
+    for (const marks of state.challenged.values()) {
+      for (const mark of marks) {
+        if (mark.caseId === body.id) {
+          mark.status = 'closed';
+          mark.decision = body.decision;
+        }
+      }
+    }
+    if (body.decision === 'restored' || body.decision === 'rejected') {
+      for (const runId of body.releasedRuns ?? []) {
+        const run = state.runs.get(runId);
+        if (run?.objectionHold?.caseId === body.id) delete run.objectionHold;
+      }
+    }
+  },
 };
 
 export function replay(events) {
-  const state = { lots: new Map(), runs: new Map(), tags: new Map() };
+  const state = { lots: new Map(), runs: new Map(), tags: new Map(), cases: new Map(), challenged: new Map() };
   for (const { type, body, seq } of events) handlers[type](state, body, seq);
   return state;
 }
@@ -90,9 +142,12 @@ export function publicTag(state, code) {
     withdrawn: '该包装批次的放行已撤回，请联系购买门店。',
   };
   demand(Object.hasOwn(message, run.state), 'state', '无法提供该查询码的公开状态', 404);
+  const printChallenged = (tag.checks ?? []).some(check =>
+    state.challenged.has(credentialKey(check.id, check.reviewSeq ?? -1)));
   return {
     code, facts: tag.facts, digest: tag.digest,
     status: run.state, message: message[run.state], lastDecision: run.lastAt,
+    printBasis: { challenged: printChallenged },
   };
 }
 

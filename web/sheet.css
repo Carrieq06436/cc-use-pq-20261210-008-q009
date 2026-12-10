@@ -31,6 +31,7 @@ a { color: #14563a; font-weight: 650; text-underline-offset: .2em; }
 .card { background: #fff; border: 1px solid var(--border); border-radius: .65rem; padding: clamp(.75rem, 2.3vw, 1.4rem); margin-bottom: .85rem; min-width: 0; }
 .message { background: #e4f3e8; border-inline-start: .24rem solid #448661; padding: .6rem .8rem; }
 .problem { background: #fff1d9; border-color: #98621c; color: #603a12; }
+.challenge-note { background: #fdf1e2; border-inline-start-color: #b06a24; color: #603a12; }
 .action, button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; padding: .38rem .8rem; font: inherit; font-weight: 650; background: var(--accent); border: 1px solid transparent; border-radius: .35rem; color: white; text-decoration: none; cursor: pointer; }
 .action:hover, button:hover { background: #1b553a; }
 .secondary { background: white; color: var(--accent); border-color: #a5bca9; }
@@ -56,3 +57,24 @@ td { min-width: 5rem; overflow-wrap: anywhere; }
 .meter span:nth-child(3) { background: #926783; }
 summary { font-weight: 650; cursor: pointer; }
 code { overflow-wrap: anywhere; }
+
+/* 凭证异议与复查 */
+.badge[data-tone=challenge] { background: #fde7e1; color: #8a2c1a; border: 1px solid #e6b3a6; }
+.badge.case-badge[data-tone=filed] { background: #eef1f6; color: #33415c; }
+.badge.case-badge[data-tone=checking] { background: #fff0d8; color: #69410f; }
+.badge.case-badge[data-tone=closed] { background: #e4f3e8; color: #28553e; }
+.signing-block + .signing-block { border-top: 1px dashed var(--border); padding-top: .55rem; }
+.signing-head { margin: .2rem 0; }
+.cred-list { list-style: none; margin: .3rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; }
+.cred-ref { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; background: #f6f8f4; border: 1px solid var(--border); border-radius: .4rem; padding: .3rem .55rem; }
+.cred-link { font-weight: 650; }
+a.tiny, .action.tiny { min-height: 0; padding: .12rem .5rem; font-size: .82rem; }
+.run-links { display: inline-flex; flex-wrap: wrap; gap: .25rem .6rem; }
+.inline-run { white-space: nowrap; }
+@media (max-width: 480px) {
+  .top { gap: .5rem .8rem; padding-block: .7rem; }
+  .brand { font-size: 1.02rem; }
+  nav { gap: .15rem; }
+  nav a { padding: .28rem .48rem; font-size: .86rem; }
+  main { width: calc(100% - 1.2rem); padding-block: 1rem; }
+}

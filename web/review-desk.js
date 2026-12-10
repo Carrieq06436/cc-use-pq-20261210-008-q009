@@ -1,4 +1,4 @@
-import { clock, kilos, products } from '../plant/rules.js';
+import { clock, events, kilos, products } from '../plant/rules.js';
 import { button, card, flag, link, message, node, table, title } from './dom.js';
 import { gates } from './gates.js';
 import { load } from './request.js';
@@ -29,6 +29,40 @@ function inspection(run) {
     run.test.issues.length ? message(run.test.issues.join('，'), true) : null);
 }
 
+function challengeBadge(challenge) {
+  if (!challenge) return null;
+  const label = challenge.status === 'closed'
+    ? (challenge.decision === 'restored' ? '异议已办结·原依据仍标注' : '依据受质疑·已办结')
+    : '依据受质疑·复查中';
+  return node('span', { class: 'badge challenge', 'data-tone': 'challenge', title: '复查案 ' + challenge.caseId }, label);
+}
+
+function signingCard(run) {
+  const rows = [];
+  for (const signing of run.signings ?? []) {
+    for (const cred of signing.credentials) {
+      const entry = events[signing.kind] + ' · ' + clock(signing.at) + ' · #' + signing.seq
+        + (signing.code ? ' · ' + signing.code : '');
+      const credCell = node('span', { class: 'cred-cell' },
+        link(cred.lotId + ' #' + cred.seq + (cred.at == null ? '' : ' · ' + clock(cred.at))
+          + (cred.sealNo ? ' · 封签 ' + cred.sealNo : ''),
+        '#record/' + cred.lotId + '/' + cred.seq, 'cred-link'),
+        challengeBadge(cred.challenge));
+      rows.push([entry, credCell, cred.challenge
+        ? link('复查案', '#review/' + cred.challenge.caseId, 'action secondary tiny') : null]);
+    }
+  }
+  const caseActions = (run.caseLinks ?? []).map(item =>
+    link('复查案 ' + item.id.slice(0, 13) + '…', '#review/' + item.id, 'action secondary tiny'));
+  return card(node('h2', {}, '原签发凭证入口'),
+    node('p', { class: 'muted' }, '入口直达当时实际采用的那份收检记录；同一分钟的两次收检按序号区分，时间相邻但未采用的记录不在此列。'),
+    rows.length
+      ? table('签发与恢复实际采用的凭证', ['办理', '凭证（按序号精确到同一分钟）', '复查'], rows)
+      : message('该批次尚未印码；放行生成查询码后，原签发凭证入口会固定在这里。'),
+    caseActions.length ? node('div', { class: 'actions' }, ...caseActions) : null,
+    node('div', { class: 'actions' }, link('凭证复查台账', '#reviews', 'action secondary')));
+}
+
 function detailed(run, signal) {
   const destination = node('div', { 'aria-live': 'polite' });
   const toggle = button('展开批次谱系', { class: 'secondary' });
@@ -55,10 +89,12 @@ export async function show(context) {
   const description = products[run.product].name + ' · ' + run.units + ' 包 · ' + clock(run.at) + ' 加工';
   const scan = run.tag ? card(
     node('h2', {}, '已印查询码'), link(run.tag, '/trace/' + run.tag),
-    run.state === 'suspended' && message(run.stop.lot + ' 原料触发暂停。上游复检通过后还需确认恢复。', true))
-    : null;
+    run.state === 'suspended' && run.stop
+      ? message(run.stop.lot + ' 原料触发暂停。上游复检通过后还需确认恢复。', true) : null,
+  ) : null;
   return [
     title(run.label, description, flag(run.state)),
-    quantities(run), inspection(run), sourceStatus(run), scan, ...gates(run, context), detailed(run, context.signal),
+    quantities(run), inspection(run), sourceStatus(run), scan, signingCard(run),
+    ...gates(run, context), detailed(run, context.signal),
   ].filter(Boolean);
 }

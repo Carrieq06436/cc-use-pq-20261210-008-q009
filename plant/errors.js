@@ -23,6 +23,15 @@ export function text(value, label, max = 120) {
   return value.trim();
 }
 
+export function optionalText(value, label, max = 40) {
+  if (value === undefined || value === null || (typeof value === 'string' && !value.trim())) return null;
+  return text(value, label, max);
+}
+
+export function credentialKey(lotId, seq) {
+  return lotId + '#' + seq;
+}
+
 export function key(value) {
   demand(typeof value === 'string' && /^[a-zA-Z0-9-]{1,80}$/.test(value), 'key', '编号格式无效');
   return value;

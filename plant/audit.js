@@ -4,7 +4,15 @@ import { events as names, simulatedDay } from './rules.js';
 export function traceGraph(state, eventLog, id) {
   const run = find(state.runs, id);
   const lotIds = new Set(run.inputs.map(item => item.id));
-  const timeline = eventLog.filter(({ body }) => body.id === id || lotIds.has(body.id));
+  const referencesRun = body =>
+    (Array.isArray(body.adoptions) && body.adoptions.some(link => link.runId === id))
+    || (Array.isArray(body.items) && body.items.some(item => item.runId === id))
+    || (Array.isArray(body.findings) && body.findings.some(item => item.runId === id))
+    || (Array.isArray(body.releasedRuns) && body.releasedRuns.includes(id));
+  const timeline = eventLog.filter(({ body }) => body.id === id
+    || lotIds.has(body.id)
+    || (body.credential?.lotId && lotIds.has(body.credential.lotId))
+    || referencesRun(body));
   return {
     batch: { id, label: run.label, product: run.product, state: run.state, mass: run.total },
     inputs: run.inputs.map(input => {
@@ -13,10 +21,30 @@ export function traceGraph(state, eventLog, id) {
     }),
     outputs: [{ kind: '包装', grams: run.net }, { kind: '副产留存', grams: run.kept }, { kind: '过程损耗', grams: run.loss }],
     timeline: timeline.map(({ type, body, seq }) => ({
-      seq, type, id: body.id, at: body.at, note: body.note, issues: body.issues || [],
-      affected: body.impacted?.includes(id) ?? false,
+      seq, type, id: body.id, at: body.at,
+      note: body.note ?? body.reason ?? '', issues: body.issues || [],
+      affected: body.impacted?.includes(id) ?? body.restricted?.includes(id) ?? false,
     })),
   };
+}
+
+// 批次自己的办理账本（不含原料长历史），与原料凭证账本使用同一行结构对照。
+export function runLedger(eventLog, id) {
+  const referencesRun = body =>
+    body.id === id
+    || (Array.isArray(body.adoptions) && body.adoptions.some(link => link.runId === id))
+    || (Array.isArray(body.items) && body.items.some(item => item.runId === id))
+    || (Array.isArray(body.findings) && body.findings.some(item => item.runId === id))
+    || (Array.isArray(body.releasedRuns) && body.releasedRuns.includes(id));
+  return eventLog
+    .filter(({ body }) => referencesRun(body))
+    .map(({ type, body, seq }) => ({
+      seq, type, id: body.id, at: body.at ?? null,
+      note: body.note ?? body.reason ?? '', issues: body.issues || [],
+      decision: body.decision ?? null, status: body.status ?? null,
+      affected: body.impacted?.includes(id) ?? body.restricted?.includes(id) ?? false,
+    }))
+    .sort((a, b) => b.seq - a.seq);
 }
 
 function cell(value) {
@@ -35,5 +63,5 @@ export function auditCsv(graph) {
     ...graph.timeline.map(event => [event.seq, names[event.type], event.id, event.at, event.note,
       event.issues.join('；'), event.affected ? '是' : '']),
   ];
-  return '\ufeff' + rows.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
+  return '﻿' + rows.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
 }

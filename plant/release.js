@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { current, demand, find, text, time } from './errors.js';
 import { acceptedInputs } from './intake.js';
+import { assertRecoveryGate } from './objection.js';
 
 function checkedRun(state, input, status) {
   const run = find(state.runs, input.id);
@@ -28,6 +29,7 @@ function factsOf(run, checks, at) {
 export function issue(state, input) {
   const { run, note, at } = checkedRun(state, input, 'checked');
   const checks = acceptedInputs(state, run.inputs, at);
+  assertRecoveryGate(state, run, checks);
   const facts = factsOf(run, checks, at);
   const digest = createHash('sha256').update(JSON.stringify(facts)).digest('hex');
   const code = 'XT-' + randomBytes(6).toString('hex').toUpperCase();
@@ -37,6 +39,7 @@ export function issue(state, input) {
 export function restart(state, input) {
   const { run, at, note } = checkedRun(state, input, 'suspended');
   const checks = acceptedInputs(state, run.inputs, at);
+  assertRecoveryGate(state, run, checks);
   return { type: 'resumed', body: { id: run.id, at, note, checks } };
 }
 

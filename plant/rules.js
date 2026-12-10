@@ -19,6 +19,15 @@ export const events = {
   issued: '生成查询码',
   resumed: '复核恢复',
   withdrawn: '撤回放行',
+  objection: '凭证异议',
+  recheck_started: '发起复查',
+  review_closed: '复查办结',
+};
+
+export const caseStatusNames = {
+  filed: '已提交异议',
+  checking: '复查中',
+  closed: '复查已办结',
 };
 
 export function clock(minute) {

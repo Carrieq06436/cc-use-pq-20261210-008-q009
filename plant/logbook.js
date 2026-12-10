@@ -2,12 +2,28 @@ import { DatabaseSync } from 'node:sqlite';
 import { initialIntake, reviewLot } from './intake.js';
 import { makeRun, testRun } from './packing.js';
 import { issue, restart, withdraw } from './release.js';
+import { closeReview, caseDossier, caseCredentialReceipt, casesView, credentialView, credentialsPage, fileObjection, startRecheck } from './objection.js';
 import { demand, find, key } from './errors.js';
 import { assertBalance, publicTag, replay, verifyReleaseLinks } from './projection.js';
-import { traceGraph } from './audit.js';
-import { intakeSummary, workOrder } from './stock-view.js';
+import { traceGraph, runLedger } from './audit.js';
+import { intakeSummary, workOrder, runPageView } from './stock-view.js';
 
-const commands = { review: reviewLot, pack: makeRun, test: testRun, issue, restart, withdraw };
+const commands = {
+  review: reviewLot,
+  pack: makeRun,
+  test: testRun,
+  issue,
+  restart,
+  withdraw,
+  object: fileObjection,
+  objection: fileObjection,
+  dispute: fileObjection,
+  recheck: startRecheck,
+  close: closeReview,
+  conclude: closeReview,
+  resolve: closeReview,
+  finish: closeReview,
+};
 
 function signature(action, payload) {
   function ordered(value) {
@@ -18,6 +34,11 @@ function signature(action, payload) {
     return value;
   }
   return JSON.stringify([action, ordered(payload)]);
+}
+
+function answerState(state, id) {
+  const target = state.runs.get(id) ?? state.lots.get(id) ?? state.cases.get(id);
+  return target?.state ?? target?.status;
 }
 
 export function createLog(path, seed = initialIntake()) {
@@ -65,16 +86,15 @@ export function createLog(path, seed = initialIntake()) {
         return JSON.parse(prior.response);
       }
       const log = history();
-      const event = commands[action](replay(log), input);
+      const event = commands[action](replay(log), input, log);
       const seq = Number(insert.run(event.type, JSON.stringify(event.body)).lastInsertRowid);
       const state = replay([...log, { ...event, seq }]);
       assertBalance(state);
       verifyReleaseLinks(state);
-      const answer = { seq, entity: event.body.id,
-        state: (state.runs.get(event.body.id) ?? state.lots.get(event.body.id)).state,
+      const answer = { seq, entity: event.body.id, state: answerState(state, event.body.id),
         ...(event.body.code && { code: event.body.code }),
         ...(event.body.impacted && { affected: event.body.impacted }),
-      };
+        ...(event.body.restricted && { restricted: event.body.restricted }) };
       receipt.run(token, stamp, JSON.stringify(answer));
       db.exec('COMMIT');
       return answer;
@@ -95,11 +115,21 @@ export function createLog(path, seed = initialIntake()) {
       const state = fresh();
       return workOrder(state, find(state.runs, id));
     },
+    runView: id => {
+      const state = fresh();
+      return runPageView(workOrder(state, find(state.runs, id)));
+    },
     trace: code => publicTag(fresh(), code),
     graph: id => {
       const log = history();
       return traceGraph(replay(log), log, id);
     },
+    ledger: id => runLedger(history(), id),
+    cases: () => casesView(fresh()),
+    case: id => caseDossier(fresh(), history(), id),
+    caseCredential: (id, origin) => caseCredentialReceipt(fresh(), history(), id, origin),
+    credential: (lotId, seq) => credentialView(fresh(), history(), lotId, seq),
+    credentials: (lotId, query) => credentialsPage(fresh(), history(), lotId, query),
     close: () => db.close(),
   };
 }

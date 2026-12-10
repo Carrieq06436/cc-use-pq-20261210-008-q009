@@ -1,4 +1,4 @@
-import { current, demand, find, integer, text, time } from './errors.js';
+import { current, demand, find, integer, optionalText, text, time } from './errors.js';
 import { products } from './rules.js';
 
 const loads = [
@@ -26,6 +26,7 @@ export function reviewLot(state, input) {
   const measured = integer(input.measured, '温度（十分之一摄氏度）', -100, 500);
   demand(typeof input.sealed === 'boolean', 'seal', '确认运输封签是否完整');
   const note = text(input.note, '原始收检凭证');
+  const sealNo = optionalText(input.sealNo, '封签号码', 40);
   const criteria = products[lot.product];
   const issues = [];
   if (!input.sealed) issues.push('运输封签异常');
@@ -37,7 +38,7 @@ export function reviewLot(state, input) {
     '补检登记时间不能早于既有成品放行记录');
   return {
     type: 'reviewed',
-    body: { id: lot.id, at, measured, sealed: input.sealed, note, issues, impacted },
+    body: { id: lot.id, at, measured, sealed: input.sealed, sealNo, note, issues, impacted },
   };
 }
 
@@ -46,6 +47,6 @@ export function acceptedInputs(state, inputs, at) {
     const lot = find(state.lots, id);
     demand(lot.state === 'accepted', 'source_hold', '上游原料仍需收检或已暂停使用', 409, { lot: lot.id });
     demand(at >= lot.review.at, 'chronology', '加工或放行不得早于该批次最新收检');
-    return { id, review: lot.review };
+    return { id, review: lot.review, reviewSeq: lot.reviewSeq ?? null };
   });
 }

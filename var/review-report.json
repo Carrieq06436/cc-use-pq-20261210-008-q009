@@ -1,0 +1,614 @@
+{
+  "chromium": "141.0.7390.37",
+  "narrow": {
+    "width": 390,
+    "height": 844,
+    "latencyMs": 64,
+    "downloadThroughput": 520000,
+    "cpuThrottling": 3
+  },
+  "budgets": {
+    "pageTransferMax": 18432,
+    "checkDataTransferMax": 8192,
+    "clsMax": 0.1
+  },
+  "windows": {
+    "inspectPage": {
+      "name": "检查窗口·冷开批次页至当前处置与原签发凭证入口",
+      "elapsedMs": 507,
+      "layoutShift": 0,
+      "overflow": false,
+      "workers": [],
+      "scripts": {
+        "bytes": 15628,
+        "transfer": 16528,
+        "items": [
+          {
+            "path": "/assets/app-be2fc0db.js",
+            "encoded": 6881,
+            "transfer": 7181,
+            "duration": 90.3,
+            "source": "script"
+          },
+          {
+            "path": "/assets/review-desk-8f0f7e7c.js",
+            "encoded": 7938,
+            "transfer": 8238,
+            "duration": 82.9,
+            "source": "script"
+          },
+          {
+            "path": "/assets/request-721cd3da.js",
+            "encoded": 809,
+            "transfer": 1109,
+            "duration": 69.9,
+            "source": "script"
+          }
+        ]
+      },
+      "data": {
+        "bytes": 1277,
+        "transfer": 1577,
+        "items": [
+          {
+            "path": "/v1/run/P-11111111-1111-4111-8111-111111111111",
+            "encoded": 1277,
+            "transfer": 1577,
+            "duration": 71.9,
+            "source": "fetch"
+          }
+        ]
+      },
+      "staticFiles": {
+        "bytes": 5441,
+        "transfer": 6041
+      }
+    },
+    "inspectCheck": {
+      "name": "检查窗口·定位指定凭证并提交复查",
+      "elapsedMs": 544,
+      "layoutShift": 0,
+      "overflow": false,
+      "workers": [],
+      "scripts": {
+        "bytes": 7083,
+        "transfer": 7383,
+        "items": [
+          {
+            "path": "/assets/record-265a8135.js",
+            "encoded": 7083,
+            "transfer": 7383,
+            "duration": 79.4,
+            "source": "script"
+          }
+        ]
+      },
+      "data": {
+        "bytes": 2744,
+        "transfer": 3644,
+        "items": [
+          {
+            "path": "/v1/credential/L-901/90",
+            "encoded": 874,
+            "transfer": 1174,
+            "duration": 68.5,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/work/object",
+            "encoded": 131,
+            "transfer": 431,
+            "duration": 74.4,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/credential/L-901/90",
+            "encoded": 1739,
+            "transfer": 2039,
+            "duration": 71.9,
+            "source": "fetch"
+          }
+        ]
+      },
+      "staticFiles": {
+        "bytes": 0,
+        "transfer": 0
+      }
+    },
+    "inspectHandler": {
+      "name": "检查窗口·经办人按原印码发起复查并办结",
+      "elapsedMs": 746,
+      "layoutShift": 0,
+      "overflow": false,
+      "workers": [],
+      "scripts": {
+        "bytes": 11015,
+        "transfer": 11315,
+        "items": [
+          {
+            "path": "/assets/review-1adef20d.js",
+            "encoded": 11015,
+            "transfer": 11315,
+            "duration": 88.6,
+            "source": "script"
+          }
+        ]
+      },
+      "data": {
+        "bytes": 10378,
+        "transfer": 11878,
+        "items": [
+          {
+            "path": "/v1/case/R-21fe7bf8-90c7-432f-a756-6f2a25d3155c",
+            "encoded": 2919,
+            "transfer": 3219,
+            "duration": 72.1,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/work/recheck",
+            "encoded": 96,
+            "transfer": 396,
+            "duration": 73.2,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/case/R-21fe7bf8-90c7-432f-a756-6f2a25d3155c",
+            "encoded": 3402,
+            "transfer": 3702,
+            "duration": 73.6,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/work/close",
+            "encoded": 78,
+            "transfer": 378,
+            "duration": 73.7,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/case/R-21fe7bf8-90c7-432f-a756-6f2a25d3155c",
+            "encoded": 3883,
+            "transfer": 4183,
+            "duration": 72,
+            "source": "fetch"
+          }
+        ]
+      },
+      "staticFiles": {
+        "bytes": 0,
+        "transfer": 0
+      }
+    },
+    "inspectBack": {
+      "name": "检查窗口·回批次页核对标注与公开扫码",
+      "elapsedMs": 402,
+      "layoutShift": 0.0759,
+      "overflow": false,
+      "workers": [],
+      "scripts": {
+        "bytes": 9375,
+        "transfer": 1985,
+        "items": [
+          {
+            "path": "/assets/app-be2fc0db.js",
+            "encoded": 6881,
+            "transfer": 0,
+            "duration": 0,
+            "source": "script"
+          },
+          {
+            "path": "/assets/scan-916bb5ef.js",
+            "encoded": 1685,
+            "transfer": 1985,
+            "duration": 71.4,
+            "source": "script"
+          },
+          {
+            "path": "/assets/request-721cd3da.js",
+            "encoded": 809,
+            "transfer": 0,
+            "duration": 0,
+            "source": "script"
+          }
+        ]
+      },
+      "data": {
+        "bytes": 476,
+        "transfer": 776,
+        "items": [
+          {
+            "path": "/v1/trace/XT-A1B2C3D4E5F6",
+            "encoded": 476,
+            "transfer": 776,
+            "duration": 68.8,
+            "source": "fetch"
+          }
+        ]
+      },
+      "staticFiles": {
+        "bytes": 5386,
+        "transfer": 5686
+      }
+    },
+    "accessHandover": {
+      "name": "访问窗口·凭凭证地址在长历史中打开原记录",
+      "elapsedMs": 531,
+      "layoutShift": 0,
+      "overflow": false,
+      "workers": [],
+      "scripts": {
+        "bytes": 14773,
+        "transfer": 15673,
+        "items": [
+          {
+            "path": "/assets/app-be2fc0db.js",
+            "encoded": 6881,
+            "transfer": 7181,
+            "duration": 90.4,
+            "source": "script"
+          },
+          {
+            "path": "/assets/record-265a8135.js",
+            "encoded": 7083,
+            "transfer": 7383,
+            "duration": 81.2,
+            "source": "script"
+          },
+          {
+            "path": "/assets/request-721cd3da.js",
+            "encoded": 809,
+            "transfer": 1109,
+            "duration": 68.4,
+            "source": "script"
+          }
+        ]
+      },
+      "data": {
+        "bytes": 1750,
+        "transfer": 2050,
+        "items": [
+          {
+            "path": "/v1/credential/L-901/90",
+            "encoded": 1750,
+            "transfer": 2050,
+            "duration": 69.3,
+            "source": "fetch"
+          }
+        ]
+      },
+      "staticFiles": {
+        "bytes": 5386,
+        "transfer": 5686
+      }
+    },
+    "accessLongLedger": {
+      "name": "对照·单一原料 210 条账本分页加载",
+      "elapsedMs": 281,
+      "layoutShift": 0,
+      "overflow": false,
+      "workers": [],
+      "scripts": {
+        "bytes": 0,
+        "transfer": 0,
+        "items": []
+      },
+      "data": {
+        "bytes": 5568,
+        "transfer": 6168,
+        "items": [
+          {
+            "path": "/v1/lot/L-901/credentials",
+            "encoded": 2784,
+            "transfer": 3084,
+            "duration": 73.8,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/lot/L-901/credentials",
+            "encoded": 2784,
+            "transfer": 3084,
+            "duration": 72.8,
+            "source": "fetch"
+          }
+        ]
+      },
+      "staticFiles": {
+        "bytes": 0,
+        "transfer": 0
+      }
+    },
+    "accessShortLedger": {
+      "name": "对照·目标批次不到十条账本展开谱系",
+      "elapsedMs": 1597,
+      "layoutShift": 0,
+      "overflow": false,
+      "workers": [
+        "/assets/lineage-worker.js"
+      ],
+      "scripts": {
+        "bytes": 12146,
+        "transfer": 13046,
+        "items": [
+          {
+            "path": "/assets/review-desk-8f0f7e7c.js",
+            "encoded": 7938,
+            "transfer": 8238,
+            "duration": 82.1,
+            "source": "script"
+          },
+          {
+            "path": "/assets/lineage-pane-ade90b24.js",
+            "encoded": 2981,
+            "transfer": 3281,
+            "duration": 73.5,
+            "source": "script"
+          },
+          {
+            "path": "/assets/lineage-worker.js",
+            "encoded": 1227,
+            "transfer": 1527,
+            "duration": -2.6,
+            "source": "other"
+          }
+        ]
+      },
+      "data": {
+        "bytes": 37257,
+        "transfer": 38457,
+        "items": [
+          {
+            "path": "/v1/lot/L-901/credentials",
+            "encoded": 2784,
+            "transfer": 3084,
+            "duration": 73.8,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/lot/L-901/credentials",
+            "encoded": 2784,
+            "transfer": 3084,
+            "duration": 72.8,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/run/P-11111111-1111-4111-8111-111111111111",
+            "encoded": 1461,
+            "transfer": 1761,
+            "duration": 73.7,
+            "source": "fetch"
+          },
+          {
+            "path": "/v1/run/P-11111111-1111-4111-8111-111111111111/graph",
+            "encoded": 30228,
+            "transfer": 30528,
+            "duration": 124.9,
+            "source": "fetch"
+          }
+        ]
+      },
+      "staticFiles": {
+        "bytes": 0,
+        "transfer": 0
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "批次页脚本+业务响应实传 ≤ 18 KiB",
+      "ok": true,
+      "detail": {
+        "transfer": 18105,
+        "limit": 18432,
+        "encoded": 16905,
+        "scriptsTransfer": 16528,
+        "dataTransfer": 1577
+      }
+    },
+    {
+      "name": "批次页 CLS ≤ 0.10",
+      "ok": true,
+      "detail": {
+        "cls": 0
+      }
+    },
+    {
+      "name": "批次页窄屏无横向溢出",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "首屏只加载入口与批次台分块（复查/凭证/谱系分块懒加载）",
+      "ok": true,
+      "detail": [
+        "/assets/app-be2fc0db.js",
+        "/assets/review-desk-8f0f7e7c.js",
+        "/assets/request-721cd3da.js"
+      ]
+    },
+    {
+      "name": "首屏只有批次工单一个业务响应",
+      "ok": true,
+      "detail": [
+        "/v1/run/P-11111111-1111-4111-8111-111111111111"
+      ]
+    },
+    {
+      "name": "提交后得到复查案号",
+      "ok": true,
+      "detail": "R-21fe7bf8-90c7-432f-a756-6f2a25d3155c"
+    },
+    {
+      "name": "凭证查询+提交的新增业务响应实传 ≤ 8 KiB",
+      "ok": true,
+      "detail": {
+        "transfer": 3644,
+        "limit": 8192,
+        "encoded": 2744,
+        "items": [
+          {
+            "path": "/v1/credential/L-901/90",
+            "transfer": 1174
+          },
+          {
+            "path": "/v1/work/object",
+            "transfer": 431
+          },
+          {
+            "path": "/v1/credential/L-901/90",
+            "transfer": 2039
+          }
+        ]
+      }
+    },
+    {
+      "name": "检查段 CLS ≤ 0.10",
+      "ok": true,
+      "detail": {
+        "cls": 0
+      }
+    },
+    {
+      "name": "检查段窄屏无横向溢出",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "检查段含确切凭证查询与异议提交",
+      "ok": true,
+      "detail": [
+        "/v1/credential/L-901/90",
+        "/v1/work/object",
+        "/v1/credential/L-901/90"
+      ]
+    },
+    {
+      "name": "复查闭环 CLS ≤ 0.10",
+      "ok": true,
+      "detail": {
+        "cls": 0
+      }
+    },
+    {
+      "name": "回页可见原印码质疑标注，公开扫码 live 且有质疑提示",
+      "ok": true,
+      "detail": {
+        "cls": 0.0759
+      }
+    },
+    {
+      "name": "交班地址直达指定凭证（含同分钟相邻凭证与采用链）",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "访问窗口 CLS ≤ 0.10",
+      "ok": true,
+      "detail": {
+        "cls": 0
+      }
+    },
+    {
+      "name": "访问窗口窄屏无横向溢出",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "地址解析走确切凭证接口",
+      "ok": true,
+      "detail": [
+        "/v1/credential/L-901/90"
+      ]
+    },
+    {
+      "name": "长账本首屏 20 行、翻页后 40 行（总量 210）",
+      "ok": true,
+      "detail": {
+        "cls": 0
+      }
+    },
+    {
+      "name": "短批次账本经同一台账方法渲染且 Worker 启动",
+      "ok": true,
+      "detail": {
+        "cls": 0,
+        "workers": [
+          "/assets/lineage-worker.js"
+        ]
+      }
+    },
+    {
+      "name": "相邻凭证异议提交 201",
+      "ok": true,
+      "detail": {
+        "seq": 226,
+        "entity": "R-95c6efc3-c87e-4da8-a7dc-f03ad9a1ff9f",
+        "state": "filed",
+        "affected": []
+      }
+    },
+    {
+      "name": "相邻凭证无采用链、当前依据为空",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "未采用凭证发起处置复查被拒绝（scope）",
+      "ok": true,
+      "detail": {
+        "code": "scope",
+        "message": "所选范围没有采用该凭证的办理记录"
+      }
+    },
+    {
+      "name": "相邻凭证案件直接办结 no_effect",
+      "ok": true,
+      "detail": {
+        "seq": 227,
+        "entity": "R-95c6efc3-c87e-4da8-a7dc-f03ad9a1ff9f",
+        "state": "closed"
+      }
+    },
+    {
+      "name": "单份复查凭据可下载且内含项目内原记录地址",
+      "ok": true,
+      "detail": {
+        "disposition": "attachment; filename=\"review-R-21fe7bf8-90c7-432f-a756-6f2a25d3155c.json\"",
+        "recordUrl": "http://127.0.0.1:37835/#record/L-901/90"
+      }
+    },
+    {
+      "name": "检查窗口无页面脚本错误",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "访问窗口无页面脚本错误",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "errors": {
+    "inspect": [],
+    "access": []
+  },
+  "coverage": {
+    "inspectExecuted": [
+      "/assets/app-be2fc0db.js",
+      "/assets/app-be2fc0db.js",
+      "/assets/record-265a8135.js",
+      "/assets/request-721cd3da.js",
+      "/assets/request-721cd3da.js",
+      "/assets/review-1adef20d.js",
+      "/assets/review-desk-8f0f7e7c.js",
+      "/assets/scan-916bb5ef.js"
+    ],
+    "accessExecuted": [
+      "/assets/app-be2fc0db.js",
+      "/assets/lineage-pane-ade90b24.js",
+      "/assets/record-265a8135.js",
+      "/assets/request-721cd3da.js",
+      "/assets/review-desk-8f0f7e7c.js"
+    ]
+  }
+}
