@@ -1,0 +1,17 @@
+{
+  "name": "county-produce-trace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.23.4" },
+  "scripts": {
+    "start": "node service.js",
+    "test": "node --test test/*.test.js",
+    "build": "node measure/build.js",
+    "acceptance": "node measure/browser.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.0",
+    "rollup": "3.29.5"
+  }
+}
